@@ -181,14 +181,20 @@ const href = `${base}/artikel/${article.slug}/`;
       flex-direction: row;
     }
     .card.feature .card-media {
-      flex: 1.15;
+      flex: 1.1;
       aspect-ratio: auto;
-      min-height: 320px;
+      min-height: 300px;
+      max-height: 400px;
     }
     .card.feature .card-body {
       flex: 1;
       justify-content: center;
-      padding: 2rem 2.2rem;
+      padding: 1.8rem 2rem;
+    }
+    .card.feature .card-title {
+      font-size: clamp(1.2rem, 1.7vw, 1.55rem);
+      -webkit-line-clamp: 5;
+      line-clamp: 5;
     }
   }
 </style>
