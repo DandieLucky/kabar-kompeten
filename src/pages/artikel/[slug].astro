@@ -1,0 +1,411 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { articles, bySlug, formatDate, readingLabel, related, site } from '../../lib/data.js';
+
+export function getStaticPaths() {
+  return articles.map((a) => ({ params: { slug: a.slug }, props: { article: a } }));
+}
+
+const { article } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const rel = related(article.slug, 3);
+const others = articles.filter((a) => a.slug !== article.slug);
+const prev = others.find((a) => (a.date || '') <= (article.date || ''));
+const next = [...others].reverse().find((a) => (a.date || '') >= (article.date || ''));
+const shareUrl = Astro.url.href;
+const summary = article.excerpt || article.title;
+---
+
+<Base title={`${article.title} — Kabar Kompeten`} description={summary} ogType="article">
+  <div class="progress-rail" aria-hidden="true"><div class="progress-bar" id="read-progress"></div></div>
+
+  <article class="post">
+    <!-- ===== header ===== -->
+    <header class="post-head wrap">
+      <nav class="crumbs" aria-label="Jejak halaman">
+        <a href={`${base}/artikel`}>Artikel</a>
+        <span>/</span>
+        <a href={`${base}/artikel?kategori=${encodeURIComponent(article.category)}`}>{article.category}</a>
+      </nav>
+
+      <div class="ph-grid">
+        <div class="ph-copy">
+          <span class="post-cat">{article.category}</span>
+          <h1 class="post-title">{article.title}</h1>
+
+          {article.excerpt && <p class="post-lead">{article.excerpt}</p>}
+
+          <div class="post-meta">
+            <span class="pm-item">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.4"></circle>
+                <path d="M4.5 20a7.5 7.5 0 0115 0"></path>
+              </svg>
+              {article.author || site.org}
+            </span>
+            <span class="pm-dot">·</span>
+            <span class="pm-item">
+              <time datetime={article.date}>{formatDate(article.date)}</time>
+            </span>
+            <span class="pm-dot">·</span>
+            <span class="pm-item">{readingLabel(article.readingMinutes)}</span>
+          </div>
+        </div>
+
+        <div class="ph-actions">
+          <a class="share-btn" href={article.url} target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1h5"></path>
+            </svg>
+            Sumber asli
+          </a>
+          <button class="share-btn" type="button" data-share="native">Bagikan</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== hero image ===== -->
+    {
+      article.image && (
+        <div class="wrap">
+          <figure class="post-figure">
+            <img src={`${base}${article.image}`} alt="" width="1100" height="620" decoding="async" loading="eager" />
+          </figure>
+        </div>
+      )
+    }
+
+    <!-- ===== body ===== -->
+    <div class="wrap post-wrap">
+      <div class="post-body prose" id="article-body">
+        <p class="post-drop">
+          {article.blocks.find((b) => b.type === 'p')?.text || article.excerpt || article.title}
+        </p>
+        {
+          article.blocks
+            .filter((b, i) => !(i === article.blocks.findIndex((x) => x.type === 'p')))
+            .map((b) =>
+              b.type === 'h' ? (
+                <h2>{b.text}</h2>
+              ) : b.type === 'p' ? (
+                <p>{b.text}</p>
+              ) : b.type === 'ul' ? (
+                <ul>
+                  {b.items.map((it) => (
+                    <li>{it}</li>
+                  ))}
+                </ul>
+              ) : b.type === 'quote' ? (
+                <blockquote>{b.text}</blockquote>
+              ) : b.type === 'img' ? (
+                <figure>
+                  <img src={`${base}${b.src}`} alt="" loading="lazy" decoding="async" />
+                </figure>
+              ) : null
+            )
+        }
+
+        <div class="attrib">
+          <p>
+            Tulisan ini diterbitkan pertama kali oleh <strong>{site.org}</strong> di
+            <a href={article.url} target="_blank" rel="noopener noreferrer">kamikompeten.id</a>.
+            Hak cipta isi dan gambar sepenuhnya milik {site.orgFull}.
+          </p>
+        </div>
+      </div>
+
+      <aside class="post-aside">
+        <div class="aside-card glass">
+          <h2>Butuh skema kompetensi?</h2>
+          <p>Tim {site.org} membantu penyusunan pelatihan, sertifikasi profesi, dan pendampingan SDM.</p>
+          <a class="btn btn-gold" href={site.whatsapp} target="_blank" rel="noopener noreferrer">Konsultasi WhatsApp</a>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ===== prev/next ===== -->
+    {
+      (prev || next) && (
+        <nav class="wrap pn" aria-label="Navigasi artikel">
+          {prev && (
+            <a class="pn-link glass" href={`${base}/artikel/${prev.slug}/`}>
+              <span class="pn-label">← Sebelumnya</span>
+              <span class="pn-title">{prev.title}</span>
+            </a>
+          )}
+          {next && next.slug !== prev?.slug && (
+            <a class="pn-link glass pn-right" href={`${base}/artikel/${next.slug}/`}>
+              <span class="pn-label">Berikutnya →</span>
+              <span class="pn-title">{next.title}</span>
+            </a>
+          )}
+        </nav>
+      )
+    }
+
+    <!-- ===== related ===== -->
+    <section class="section">
+      <div class="wrap">
+        <div class="sec-head-simple">
+          <p class="eyebrow">Baca juga</p>
+          <h2 class="title-sm">Artikel terkait</h2>
+        </div>
+        <div class="rel-cards">
+          {rel.map((a, i) => <ArticleCard article={a} index={i} />)}
+        </div>
+      </div>
+    </section>
+  </article>
+</Base>
+
+<style>
+  /* ---------- progress ---------- */
+  .progress-rail {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2.5px;
+    z-index: 200;
+    background: transparent;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    background: linear-gradient(90deg, var(--gold-deep), var(--gold), var(--gold-bright));
+    box-shadow: 0 0 12px rgba(232, 196, 28, 0.7);
+  }
+
+  /* ---------- head ---------- */
+  .post-head {
+    padding-block: clamp(1rem, 3vw, 2rem);
+  }
+  .crumbs {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-mute);
+  }
+  .crumbs a:hover {
+    color: var(--ink);
+  }
+  .ph-grid {
+    display: grid;
+    gap: 1.2rem;
+    margin-top: 1.2rem;
+    align-items: end;
+  }
+  .post-cat {
+    display: inline-block;
+    padding: 0.3rem 0.7rem;
+    margin-bottom: 0.9rem;
+    border-radius: 999px;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold-ink);
+    background: linear-gradient(160deg, var(--gold-bright), var(--gold));
+  }
+  .post-title {
+    font-size: clamp(1.6rem, 4.6vw, 3rem);
+    letter-spacing: -0.042em;
+    line-height: 1.1;
+    max-width: 26ch;
+  }
+  .post-lead {
+    margin-top: 1rem;
+    max-width: 60ch;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--ink-mute);
+  }
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.1rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-mute);
+  }
+  .pm-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .pm-dot {
+    opacity: 0.45;
+  }
+  .ph-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 0.95rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+    border: 1px solid var(--line);
+    background: var(--chip-bg);
+    transition: all 0.25s var(--ease);
+  }
+  .share-btn:hover {
+    color: var(--ink);
+    border-color: var(--gold);
+  }
+
+  /* ---------- figure ---------- */
+  .post-figure {
+    margin: 0 0 clamp(1.5rem, 4vw, 2.5rem);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    box-shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.5);
+  }
+  .post-figure img {
+    width: 100%;
+    max-height: 62vh;
+    object-fit: cover;
+  }
+
+  /* ---------- body ---------- */
+  .post-wrap {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: start;
+  }
+  .post-body {
+    max-width: var(--readw);
+  }
+  .post-drop {
+    font-size: 1.15rem;
+    line-height: 1.75;
+    color: var(--ink) !important;
+  }
+  .attrib {
+    margin-top: 2.5rem;
+    padding: 1rem 1.2rem;
+    border-radius: var(--r-sm);
+    border: 1px dashed var(--line-strong);
+    font-size: 0.8rem;
+    line-height: 1.65;
+    color: var(--ink-mute);
+  }
+  .attrib a {
+    color: var(--gold-deep);
+    font-weight: 700;
+  }
+  :root[data-theme='dark'] .attrib a {
+    color: var(--gold);
+  }
+
+  .post-aside {
+    position: sticky;
+    top: 6rem;
+  }
+  .aside-card {
+    padding: 1.4rem;
+    border-radius: var(--r-md);
+    display: grid;
+    gap: 0.7rem;
+  }
+  .aside-card h2 {
+    font-size: 1rem;
+    letter-spacing: -0.025em;
+  }
+  .aside-card p {
+    font-size: 0.84rem;
+    line-height: 1.65;
+    color: var(--ink-mute);
+  }
+  .aside-card .btn {
+    justify-content: center;
+    padding: 0.7rem 1rem;
+    font-size: 0.84rem;
+  }
+
+  /* ---------- prev/next ---------- */
+  .pn {
+    display: grid;
+    gap: 0.8rem;
+    margin-top: clamp(1.5rem, 4vw, 2.5rem);
+    padding-top: clamp(1.5rem, 4vw, 2.5rem);
+    border-top: 1px solid var(--line);
+  }
+  .pn-link {
+    display: grid;
+    gap: 0.35rem;
+    padding: 1rem 1.2rem;
+    border-radius: var(--r-md);
+    transition: transform 0.3s var(--ease), border-color 0.3s var(--ease);
+  }
+  .pn-link:hover {
+    transform: translateY(-2px);
+    border-color: var(--gold);
+  }
+  .pn-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+  }
+  :root[data-theme='dark'] .pn-label {
+    color: var(--gold);
+  }
+  .pn-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .pn-right {
+    text-align: right;
+  }
+
+  /* ---------- related ---------- */
+  .sec-head-simple {
+    margin-bottom: 1.4rem;
+  }
+  .rel-cards {
+    display: grid;
+    gap: 1.1rem;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 640px) {
+    .rel-cards {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .pn {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 900px) {
+    .ph-grid {
+      grid-template-columns: 1fr auto;
+    }
+    .post-wrap {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+    }
+    .rel-cards {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

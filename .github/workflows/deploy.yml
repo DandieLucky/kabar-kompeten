@@ -1,0 +1,69 @@
+name: Scrape + Deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # setiap hari 01:00 UTC = 08:00 WIB
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Scrape sumber kamikompeten.id
+        run: npm run scrape
+
+      - name: Build site
+        run: npm run build
+
+      - name: Verifikasi rute & aset
+        run: node scripts/check.mjs
+
+      - name: Commit data terbaru
+        run: |
+          git config user.name "kabar-kompeten-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add src/data/articles.json public/images/articles
+          if git diff --staged --quiet; then
+            echo "tidak ada perubahan data"
+          else
+            git commit -m "chore(data): perbarui artikel $(date -u +%Y-%m-%d)"
+            git push
+          fi
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

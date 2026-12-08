@@ -1,0 +1,215 @@
+---
+import { site, categories } from '../lib/data.js';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-glass glass">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <div class="fb-head">
+            <span class="fb-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" width="22" height="22">
+                <path d="M16 4.5l3.3 7.6 8.2.9-6.1 5.5 1.7 8.1L16 22.4l-7.1 4.2 1.7-8.1-6.1-5.5 8.2-.9z" fill="#1b1400"></path>
+              </svg>
+            </span>
+            <span>
+              <strong>Kabar Kompeten</strong>
+              <small>Portal Kompetensi</small>
+            </span>
+          </div>
+          <p class="foot-desc">
+            Kumpulan berita dan wawasan seputar pengembangan kompetensi, pelatihan vokasi, sertifikasi
+            profesi, dan kualitas SDM — dikurasi dari kanal resmi <strong>{site.org}</strong>.
+          </p>
+          <div class="foot-social">
+            {
+              site.social.map((s) => (
+                <a href={s.href} target="_blank" rel="noopener noreferrer" class="fsoc">
+                  {s.label}
+                </a>
+              ))
+            }
+          </div>
+        </div>
+
+        <nav class="foot-col" aria-label="Jelajahi">
+          <h3>Jelajahi</h3>
+          <ul>
+            <li><a href={`${base}/`}>Beranda</a></li>
+            <li><a href={`${base}/artikel`}>Semua artikel</a></li>
+            <li><a href={`${base}/tentang`}>Tentang</a></li>
+            <li><a href={`${base}/kontak`}>Kontak</a></li>
+          </ul>
+        </nav>
+
+        <nav class="foot-col" aria-label="Kategori">
+          <h3>Kategori</h3>
+          <ul>
+            {
+              categories.map((c) => (
+                <li>
+                  <a href={`${base}/artikel?kategori=${encodeURIComponent(c.name)}`}>
+                    {c.name} <span class="fc-count">{c.count}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <div class="foot-col">
+          <h3>Kontak</h3>
+          <ul>
+            <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+            <li><a href={`tel:${site.phone.replace(/\s|-/g, '')}`}>{site.phone}</a></li>
+            <li class="foot-addr">{site.address}</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="foot-base">
+        <p>
+          © {year} <strong>Kabar Kompeten</strong> · Media informasi {site.orgFull}.
+        </p>
+        <p class="foot-src">
+          Seluruh artikel bersumber dari <a href={site.source} target="_blank" rel="noopener noreferrer">kamikompeten.id</a>
+          — hak cipta konten milik {site.org}.
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 4vw, 3rem);
+  }
+  .foot-glass {
+    border-radius: var(--r-lg);
+    padding: clamp(1.5rem, 4vw, 3rem);
+  }
+  .foot-grid {
+    display: grid;
+    gap: 2.2rem;
+    grid-template-columns: 1fr;
+  }
+  .fb-head {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+  .fb-mark {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: linear-gradient(160deg, var(--gold-bright), var(--gold-deep));
+    box-shadow: 0 6px 18px -8px rgba(232, 196, 28, 0.9);
+  }
+  .fb-head strong {
+    display: block;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .fb-head small {
+    display: block;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+  }
+  .foot-desc {
+    margin-top: 1rem;
+    max-width: 34ch;
+    font-size: 0.875rem;
+    line-height: 1.7;
+    color: var(--ink-mute);
+  }
+  .foot-social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 1.2rem;
+  }
+  .fsoc {
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+    border: 1px solid var(--line);
+    transition: all 0.25s var(--ease);
+  }
+  .fsoc:hover {
+    color: var(--ink);
+    border-color: var(--gold);
+  }
+  .foot-col h3 {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+  }
+  .foot-col ul {
+    list-style: none;
+    margin: 0.9rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+    font-size: 0.875rem;
+  }
+  .foot-col a {
+    color: var(--ink-soft);
+    transition: color 0.2s var(--ease);
+  }
+  .foot-col a:hover {
+    color: var(--ink);
+  }
+  .fc-count {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--ink-mute);
+  }
+  .foot-addr {
+    max-width: 30ch;
+    line-height: 1.6;
+    color: var(--ink-mute);
+    font-size: 0.82rem;
+  }
+  .foot-base {
+    margin-top: 2.2rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--ink-mute);
+  }
+  .foot-src a {
+    color: var(--gold-deep);
+    font-weight: 700;
+  }
+  :root[data-theme='dark'] .foot-src a {
+    color: var(--gold);
+  }
+  @media (min-width: 620px) {
+    .foot-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 980px) {
+    .foot-grid {
+      grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
+      gap: 2.5rem;
+    }
+  }
+</style>

@@ -1,0 +1,286 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../lib/data.js';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const channels = [
+  {
+    label: 'WhatsApp',
+    value: site.phone,
+    href: site.whatsapp,
+    note: 'Respon tercepat · jam kerja',
+    primary: true,
+  },
+  { label: 'Email', value: site.email, href: `mailto:${site.email}`, note: 'Untuk proposal & dokumen' },
+  { label: 'Telepon', value: site.phone, href: `tel:${site.phone.replace(/[\s-]/g, '')}`, note: 'Senin–Sabtu' },
+];
+---
+
+<Base title="Kontak — Kabar Kompeten" description="Hubungi KAMI Kompeten untuk konsultasi pengembangan kompetensi, pelatihan vokasi, dan sertifikasi profesi.">
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal>Kontak</p>
+      <h1 class="display" data-reveal style="--d:60ms">Mari bicara.</h1>
+      <p class="page-sub" data-reveal style="--d:120ms">
+        Untuk konsultasi program, sertifikasi, atau kolaborasi — hubungi langsung tim
+        {' '}<strong>{site.org}</strong>. Portal ini hanya menampilkan kabar, bukan layanan pendaftaran.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap contact-grid">
+      <div class="channels">
+        {
+          channels.map((c, i) => (
+            <a
+              class:list={['chan glass', { primary: c.primary }]}
+              href={c.href}
+              target={c.href.startsWith('http') ? '_blank' : undefined}
+              rel="noopener noreferrer"
+              data-reveal
+              style={`--d:${i * 70}ms`}
+            >
+              <span class="ch-label">{c.label}</span>
+              <strong class="ch-value">{c.value}</strong>
+              <span class="ch-note">{c.note}</span>
+              <svg class="ch-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17L17 7M9 7h8v8"></path>
+              </svg>
+            </a>
+          ))
+        }
+      </div>
+
+      <div class="info glass" data-reveal style="--d:160ms">
+        <h2>Kantor</h2>
+        <p class="info-addr">{site.address}</p>
+
+        <h2 class="mt">Jam layanan</h2>
+        <p class="info-addr">Senin–Sabtu · 08.00–19.00 WITA</p>
+
+        <h2 class="mt">Media sosial</h2>
+        <div class="socials">
+          {
+            site.social.map((s) => (
+              <a href={s.href} target="_blank" rel="noopener noreferrer" class="soc">
+                {s.label}
+              </a>
+            ))
+          }
+        </div>
+
+        <div class="info-foot">
+          <p>
+            Ingin melihat publikasi aslinya? Semua artikel bersumber dari
+            <a href={site.source} target="_blank" rel="noopener noreferrer">{site.org.toLowerCase()}</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="map-card glass" data-reveal>
+        <div class="map-copy">
+          <p class="eyebrow">Lokasi</p>
+          <h2 class="title-sm">Mataram, Nusa Tenggara Barat</h2>
+          <p class="map-sub">Jl. Merdeka Raya, Karang Pule, Kec. Sekarbela, Kota Mataram, NTB 83116.</p>
+          <a
+            class="btn btn-glass"
+            href="https://www.openstreetmap.org/search?query=Jalan%20Merdeka%20Raya%20Karang%20Pule%20Sekarbela%20Mataram"
+            target="_blank"
+            rel="noopener noreferrer">Buka di peta</a
+          >
+        </div>
+        <div class="map-visual" aria-hidden="true">
+          <svg viewBox="0 0 320 200" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="mg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="var(--gold)" stop-opacity="0.28"></stop>
+                <stop offset="1" stop-color="var(--gold)" stop-opacity="0.04"></stop>
+              </linearGradient>
+            </defs>
+            <rect width="320" height="200" fill="url(#mg)"></rect>
+            <g stroke="currentColor" stroke-opacity="0.18" stroke-width="1">
+              <path d="M0 54h320M0 104h320M0 154h320M70 0v200M150 0v200M230 0v200"></path>
+            </g>
+            <g stroke="currentColor" stroke-opacity="0.5" stroke-width="1.6" fill="none">
+              <path d="M-10 130L120 96l120 26 100-18"></path>
+              <path d="M60 210V110l90-30 80 22v110"></path>
+            </g>
+            <circle cx="160" cy="96" r="26" fill="currentColor" fill-opacity="0.1"></circle>
+            <circle cx="160" cy="96" r="7" fill="var(--gold)"></circle>
+            <circle cx="160" cy="96" r="3" fill="#14100a"></circle>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-head {
+    padding-block: clamp(1.5rem, 4vw, 2.5rem) clamp(1rem, 3vw, 1.5rem);
+  }
+  .page-sub {
+    margin-top: 0.95rem;
+    max-width: 46ch;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--ink-mute);
+  }
+
+  .contact-grid {
+    display: grid;
+    gap: 1.2rem;
+    align-items: start;
+  }
+  .channels {
+    display: grid;
+    gap: 0.9rem;
+  }
+  .chan {
+    position: relative;
+    display: grid;
+    gap: 0.28rem;
+    padding: 1.3rem 1.4rem;
+    border-radius: var(--r-md);
+    transition: transform 0.35s var(--ease), border-color 0.3s var(--ease);
+  }
+  .chan:hover {
+    transform: translateY(-3px);
+    border-color: var(--gold);
+  }
+  .chan.primary {
+    border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+  }
+  .ch-label {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+  }
+  .ch-value {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    word-break: break-word;
+  }
+  .ch-note {
+    font-size: 0.78rem;
+    color: var(--ink-mute);
+  }
+  .ch-arrow {
+    position: absolute;
+    top: 1.2rem;
+    right: 1.2rem;
+    color: var(--gold-deep);
+    transition: transform 0.3s var(--ease);
+  }
+  :root[data-theme='dark'] .ch-arrow {
+    color: var(--gold);
+  }
+  .chan:hover .ch-arrow {
+    transform: translate(2px, -2px);
+  }
+
+  .info {
+    padding: clamp(1.3rem, 3.5vw, 2rem);
+    border-radius: var(--r-lg);
+  }
+  .info h2 {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+  }
+  .info h2.mt {
+    margin-top: 1.5rem;
+  }
+  .info-addr {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+  .socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.7rem;
+  }
+  .soc {
+    padding: 0.42rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+    transition: all 0.25s var(--ease);
+  }
+  .soc:hover {
+    border-color: var(--gold);
+    color: var(--ink);
+  }
+  .info-foot {
+    margin-top: 1.6rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: var(--ink-mute);
+  }
+  .info-foot a {
+    color: var(--gold-deep);
+    font-weight: 700;
+  }
+  :root[data-theme='dark'] .info-foot a {
+    color: var(--gold);
+  }
+
+  .map-card {
+    display: grid;
+    border-radius: var(--r-lg);
+    overflow: hidden;
+  }
+  .map-copy {
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+  }
+  .map-sub {
+    margin-top: 0.6rem;
+    max-width: 34ch;
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--ink-mute);
+  }
+  .map-copy .btn {
+    margin-top: 1.2rem;
+  }
+  .map-visual {
+    min-height: 200px;
+    color: var(--ink);
+  }
+  .map-visual svg {
+    display: block;
+    height: 100%;
+  }
+
+  @media (min-width: 900px) {
+    .contact-grid {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    }
+    .map-card {
+      grid-template-columns: 1fr 1fr;
+      align-items: stretch;
+    }
+    .map-visual {
+      min-height: 260px;
+    }
+  }
+</style>

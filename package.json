@@ -1,0 +1,24 @@
+{
+  "name": "kabar-kompeten",
+  "version": "1.0.0",
+  "description": "Portal berita kompetensi — agregator resmi artikel KAMI Kompeten (kamikompeten.id)",
+  "main": "index.js",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "scrape": "node scripts/scrape.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "astro": "^7.4.14",
+    "cheerio": "^1.2.0"
+  },
+  "private": true
+}

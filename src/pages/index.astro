@@ -1,0 +1,471 @@
+---
+import Base from '../layouts/Base.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { articles, categories, site, generatedAt, formatDate } from '../lib/data.js';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const [lead, ...rest] = articles;
+const latest = rest.slice(0, 6);
+
+const pillars = [
+  {
+    title: 'Pengembangan Individu',
+    body: 'Membangun pengetahuan, keterampilan, dan sikap kerja yang dibutuhkan individu untuk menjalankan perannya dengan baik.',
+  },
+  {
+    title: 'Pelatihan Terstruktur',
+    body: 'Pelatihan terstruktur untuk membekali peserta dengan kemampuan praktis di bidang pekerjaannya.',
+  },
+  {
+    title: 'Kualitas SDM',
+    body: 'Pendekatan menyeluruh untuk menguatkan kualitas sumber daya manusia di lingkungan kerja.',
+  },
+  {
+    title: 'Penguatan Organisasi',
+    body: 'Mendukung organisasi menguatkan sistem, kepemimpinan, dan budaya kerja agar siap berkembang.',
+  },
+];
+
+const stats = [
+  { n: String(articles.length), label: 'Artikel terkurasi' },
+  { n: String(categories.length), label: 'Kategori' },
+  { n: '30+', label: 'LSP mitra' },
+  { n: '2023', label: 'Tahun berdiri' },
+];
+---
+
+<Base title="Kabar Kompeten — Portal Berita Kompetensi">
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow" data-reveal>Portal Kompetensi</p>
+          <h1 class="display" data-reveal style="--d:60ms">
+            Kabar dari dunia<br /><span class="hero-accent">kompetensi</span> Indonesia.
+          </h1>
+          <p class="hero-sub" data-reveal style="--d:120ms">
+            Berita, wawasan, dan catatan lapangan seputar pelatihan vokasi, sertifikasi profesi, dan
+            pengembangan kapasitas SDM — dirangkum dari kanal resmi {site.orgFull}.
+          </p>
+          <div class="hero-actions" data-reveal style="--d:180ms">
+            <a class="btn btn-gold" href={`${base}/artikel`}>
+              Jelajahi artikel
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"></path></svg>
+            </a>
+            <a class="btn btn-glass" href={`${base}/tentang`}>Tentang portal</a>
+          </div>
+
+          <dl class="hero-stats glass" data-reveal style="--d:240ms">
+            {
+              stats.map((s) => (
+                <div class="stat">
+                  <dt>{s.label}</dt>
+                  <dd>{s.n}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+
+        {
+          lead && (
+            <div class="hero-lead">
+              <ArticleCard article={lead} feature index={0} />
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PILAR ============ -->
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <div>
+          <p class="eyebrow">Pilar Utama</p>
+          <h2 class="title-sm">Fondasi kompetensi yang kokoh</h2>
+        </div>
+        <p class="sec-sub">
+          Dari penguatan tingkat individu hingga struktur organisasi, semuanya berpijak pada fondasi
+          kompetensi yang terukur.
+        </p>
+      </div>
+
+      <div class="pillars">
+        {
+          pillars.map((p, i) => (
+            <article class="pillar glass" data-reveal style={`--d:${i * 70}ms`}>
+              <span class="pillar-num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{p.title}</h3>
+              <p>{p.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ARTIKEL TERBARU ============ -->
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <div>
+          <p class="eyebrow">Terbaru</p>
+          <h2 class="title-sm">Kabar &amp; wawasan</h2>
+        </div>
+        <a class="link-more" href={`${base}/artikel`}>
+          Semua artikel
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"></path></svg>
+        </a>
+      </div>
+
+      <div class="cards">
+        {latest.map((a, i) => <ArticleCard article={a} index={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ KATEGORI ============ -->
+  <section class="section">
+    <div class="wrap">
+      <div class="cat-band glass" data-reveal>
+        <div class="cb-copy">
+          <p class="eyebrow">Telusuri</p>
+          <h2 class="title-sm">Pilih kanal yang Anda butuhkan</h2>
+          <p class="cb-sub">
+            Berita kegiatan mitra, catatan program, sampai ulasan seputar standar kompetensi.
+          </p>
+        </div>
+        <div class="cb-chips">
+          {
+            categories.map((c) => (
+              <a class="cat-chip" href={`${base}/artikel?kategori=${encodeURIComponent(c.name)}`}>
+                <strong>{c.name}</strong>
+                <span>{c.count} artikel</span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section class="section">
+    <div class="wrap">
+      <div class="cta glass" data-reveal>
+        <div class="cta-glow" aria-hidden="true"></div>
+        <div class="cta-inner">
+          <p class="eyebrow">Mari berkolaborasi</p>
+          <h2 class="cta-title">Punya kebutuhan pengembangan kompetensi?</h2>
+          <p class="cta-sub">
+            Diskusikan skema pelatihan, sertifikasi profesi, atau pendampingan SDM bersama tim
+            {' '}<strong>{site.org}</strong>.
+          </p>
+          <div class="cta-actions">
+            <a class="btn btn-gold" href={site.whatsapp} target="_blank" rel="noopener noreferrer">Konsultasi via WhatsApp</a>
+            <a class="btn btn-glass" href={`${base}/kontak`}>Lihat kontak</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="wrap src-note">
+    Data {articles.length} artikel · diperbarui {formatDate(generatedAt.slice(0, 10))} · sumber
+    <a href={site.source} target="_blank" rel="noopener noreferrer">kamikompeten.id</a>
+  </p>
+</Base>
+
+<style>
+  /* ---------- hero ---------- */
+  .hero {
+    padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2rem, 5vw, 4rem);
+  }
+  .hero-grid {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: start;
+  }
+  .hero-copy {
+    max-width: 42rem;
+  }
+  .hero-accent {
+    position: relative;
+    white-space: nowrap;
+    background: linear-gradient(100deg, var(--gold-deep), var(--gold) 45%, var(--gold-bright));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+  :root[data-theme='dark'] .hero-accent {
+    background: linear-gradient(100deg, var(--gold-bright), var(--gold) 55%, var(--gold-deep));
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  .hero-sub {
+    margin-top: 1.15rem;
+    max-width: 40ch;
+    font-size: clamp(0.95rem, 1.5vw, 1.06rem);
+    line-height: 1.7;
+    color: var(--ink-soft);
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.6rem;
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    margin-top: 2rem;
+    border-radius: var(--r-md);
+    background: var(--line);
+    overflow: hidden;
+    padding: 1px;
+  }
+  .stat {
+    padding: 0.9rem 1rem;
+    background: var(--glass-bg-soft);
+    backdrop-filter: blur(var(--blur));
+  }
+  .stat dt {
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    order: 2;
+  }
+  .stat dd {
+    margin: 0 0 0.15rem;
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  .stat {
+    display: flex;
+    flex-direction: column;
+  }
+  .hero-lead {
+    min-width: 0;
+  }
+
+  /* ---------- section head ---------- */
+  .sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: clamp(1.4rem, 3vw, 2.2rem);
+  }
+  .sec-sub {
+    max-width: 34ch;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--ink-mute);
+  }
+  .link-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--gold-deep);
+  }
+  :root[data-theme='dark'] .link-more {
+    color: var(--gold);
+  }
+  .link-more svg {
+    transition: transform 0.3s var(--ease);
+  }
+  .link-more:hover svg {
+    transform: translateX(3px);
+  }
+
+  /* ---------- pillars ---------- */
+  .pillars {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 1fr;
+  }
+  .pillar {
+    padding: 1.5rem 1.4rem 1.7rem;
+    border-radius: var(--r-md);
+    transition: transform 0.4s var(--ease), border-color 0.3s var(--ease);
+  }
+  .pillar:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--gold) 50%, transparent);
+  }
+  .pillar-num {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--gold-deep);
+    margin-bottom: 1.4rem;
+  }
+  :root[data-theme='dark'] .pillar-num {
+    color: var(--gold);
+  }
+  .pillar h3 {
+    font-size: 1.02rem;
+    letter-spacing: -0.025em;
+    margin-bottom: 0.5rem;
+  }
+  .pillar p {
+    font-size: 0.86rem;
+    line-height: 1.65;
+    color: var(--ink-mute);
+  }
+
+  /* ---------- cards ---------- */
+  .cards {
+    display: grid;
+    gap: 1.1rem;
+    grid-template-columns: 1fr;
+  }
+
+  /* ---------- kategori band ---------- */
+  .cat-band {
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border-radius: var(--r-lg);
+  }
+  .cb-sub {
+    margin-top: 0.6rem;
+    max-width: 36ch;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--ink-mute);
+  }
+  .cb-chips {
+    display: grid;
+    gap: 0.7rem;
+    grid-template-columns: 1fr;
+    align-content: start;
+  }
+  .cat-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1.1rem;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line);
+    background: var(--chip-bg);
+    transition: all 0.3s var(--ease);
+  }
+  .cat-chip:hover {
+    border-color: var(--gold);
+    transform: translateX(3px);
+  }
+  .cat-chip strong {
+    font-size: 0.92rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .cat-chip span {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--ink-mute);
+    white-space: nowrap;
+  }
+
+  /* ---------- CTA ---------- */
+  .cta {
+    position: relative;
+    border-radius: var(--r-xl);
+    padding: clamp(2rem, 6vw, 4rem);
+    text-align: center;
+    overflow: hidden;
+  }
+  .cta-glow {
+    position: absolute;
+    inset: auto -20% -70% -20%;
+    height: 120%;
+    background: radial-gradient(closest-side, rgba(232, 196, 28, 0.35), transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .cta-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 44rem;
+    margin-inline: auto;
+    display: grid;
+    justify-items: center;
+    gap: 0.9rem;
+  }
+  .cta-title {
+    font-size: clamp(1.5rem, 4vw, 2.4rem);
+    letter-spacing: -0.04em;
+  }
+  .cta-sub {
+    font-size: 0.94rem;
+    line-height: 1.7;
+    color: var(--ink-mute);
+    max-width: 40ch;
+  }
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    justify-content: center;
+    margin-top: 0.5rem;
+  }
+
+  .src-note {
+    padding-bottom: 1rem;
+    font-size: 0.74rem;
+    color: var(--ink-mute);
+    text-align: center;
+  }
+  .src-note a {
+    color: var(--gold-deep);
+    font-weight: 700;
+  }
+  :root[data-theme='dark'] .src-note a {
+    color: var(--gold);
+  }
+
+  /* ---------- responsive ---------- */
+  @media (min-width: 640px) {
+    .hero-stats {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .pillars {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .cards {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .cb-chips {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1024px) {
+    .hero-grid {
+      grid-template-columns: 1fr 0.95fr;
+    }
+    .pillars {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .cards {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .cat-band {
+      grid-template-columns: 1fr 1.1fr;
+      align-items: center;
+    }
+  }
+</style>

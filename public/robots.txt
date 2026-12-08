@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dandielucky.github.io/kabar-kompeten/sitemap-index.xml

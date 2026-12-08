@@ -1,0 +1,307 @@
+---
+import { site } from '../lib/data.js';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const path = Astro.url.pathname.replace(base, '') || '/';
+const is = (p) => (p === '/' ? path === '/' || path === '' : path.startsWith(p));
+const nav = [
+  { href: '/', label: 'Beranda' },
+  { href: '/artikel', label: 'Artikel' },
+  { href: '/tentang', label: 'Tentang' },
+  { href: '/kontak', label: 'Kontak' },
+];
+---
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href={`${base}/`} aria-label={`${site.name} — beranda`}>
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26" fill="none">
+          <path
+            d="M16 4.5l3.3 7.6 8.2.9-6.1 5.5 1.7 8.1L16 22.4l-7.1 4.2 1.7-8.1-6.1-5.5 8.2-.9z"
+            fill="#1b1400"></path>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>Kabar<span class="gold-dot">·</span>Kompeten</strong>
+        <small>Portal Kompetensi</small>
+      </span>
+    </a>
+
+    <nav class="nav-desk" aria-label="Navigasi utama">
+      {
+        nav.map((item) => (
+          <a href={`${base}${item.href}`} class:list={['nav-link', { on: is(item.href) }]}>
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="header-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ganti mode terang/gelap">
+        <span class="tt-track" aria-hidden="true">
+          <span class="tt-thumb">
+            <svg class="tt-sun" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path>
+            </svg>
+            <svg class="tt-moon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"></path>
+            </svg>
+          </span>
+        </span>
+      </button>
+
+      <a class="btn btn-gold header-cta" href={`${site.whatsapp}`} target="_blank" rel="noopener noreferrer">Konsultasi</a>
+
+      <button class="menu-btn" id="menu-btn" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="menu-mobile">
+        <svg class="m-open" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+        <svg class="m-close" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="menu-mobile glass" id="menu-mobile" hidden>
+    <div class="wrap mm-inner">
+      {
+        nav.map((item) => (
+          <a href={`${base}${item.href}`} class:list={['mm-link', { on: is(item.href) }]}>
+            {item.label}
+          </a>
+        ))
+      }
+      <a class="btn btn-gold mm-cta" href={site.whatsapp} target="_blank" rel="noopener noreferrer">Konsultasi via WhatsApp</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding-top: 0.7rem;
+    transition: padding 0.3s var(--ease);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 62px;
+  }
+  /* glass bar behind header content */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0.35rem clamp(0.4rem, 2vw, 1.2rem) auto;
+    height: 74px;
+    border-radius: 22px;
+    background: var(--glass-bg-soft);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: blur(20px) saturate(var(--sat));
+    backdrop-filter: blur(20px) saturate(var(--sat));
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.35s var(--ease);
+  }
+  .site-header.scrolled::before {
+    opacity: 1;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-right: auto;
+    min-width: 0;
+  }
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    border-radius: 13px;
+    background: linear-gradient(160deg, var(--gold-bright), var(--gold) 48%, var(--gold-deep));
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.75) inset,
+      0 8px 20px -8px rgba(232, 196, 28, 0.9);
+  }
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+    min-width: 0;
+  }
+  .brand-text strong {
+    font-size: 1.02rem;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+  }
+  .brand-text small {
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+  }
+  .gold-dot {
+    color: var(--gold-deep);
+  }
+  :root[data-theme='dark'] .gold-dot {
+    color: var(--gold);
+  }
+
+  .nav-desk {
+    display: none;
+    align-items: center;
+    gap: 0.15rem;
+  }
+  .nav-link {
+    padding: 0.5rem 0.85rem;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+    transition: color 0.2s var(--ease), background 0.2s var(--ease);
+  }
+  .nav-link:hover {
+    color: var(--ink);
+    background: var(--chip-bg);
+  }
+  .nav-link.on {
+    color: var(--ink);
+  }
+  .nav-link.on::after {
+    content: '';
+    display: block;
+    height: 2px;
+    margin-top: 3px;
+    border-radius: 2px;
+    background: var(--gold);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .header-cta {
+    display: none;
+    padding: 0.6rem 1.1rem;
+    font-size: 0.82rem;
+  }
+
+  /* ---- theme toggle ---- */
+  .theme-toggle {
+    padding: 0;
+    border-radius: 999px;
+  }
+  .tt-track {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 54px;
+    height: 30px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--chip-bg);
+    border: 1px solid var(--line);
+    transition: background 0.3s var(--ease), border-color 0.3s var(--ease);
+  }
+  .tt-thumb {
+    position: absolute;
+    left: 3px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: linear-gradient(160deg, var(--gold-bright), var(--gold-deep));
+    color: var(--gold-ink);
+    box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.4);
+    transition: transform 0.35s var(--ease);
+  }
+  :root[data-theme='dark'] .tt-thumb {
+    transform: translateX(24px);
+  }
+  .tt-sun {
+    display: block;
+  }
+  .tt-moon {
+    display: none;
+  }
+  :root[data-theme='dark'] .tt-sun {
+    display: none;
+  }
+  :root[data-theme='dark'] .tt-moon {
+    display: block;
+  }
+
+  .menu-btn {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    color: var(--ink);
+  }
+  .menu-btn:hover {
+    background: var(--chip-bg);
+  }
+  .m-close {
+    display: none;
+  }
+  .menu-btn[aria-expanded='true'] .m-open {
+    display: none;
+  }
+  .menu-btn[aria-expanded='true'] .m-close {
+    display: block;
+  }
+
+  .menu-mobile {
+    margin: 0.5rem clamp(0.4rem, 2vw, 1.2rem) 0;
+    border-radius: var(--r-md);
+    padding: 0.75rem 0;
+  }
+  .menu-mobile[hidden] {
+    display: none;
+  }
+  .mm-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .mm-link {
+    padding: 0.7rem 1rem;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+  .mm-link:hover,
+  .mm-link.on {
+    color: var(--ink);
+    background: var(--chip-bg);
+  }
+  .mm-cta {
+    margin-top: 0.5rem;
+    justify-content: center;
+  }
+
+  @media (min-width: 860px) {
+    .nav-desk {
+      display: flex;
+    }
+    .header-cta {
+      display: inline-flex;
+    }
+    .menu-btn {
+      display: none;
+    }
+    .menu-mobile {
+      display: none !important;
+    }
+  }
+</style>
